@@ -1570,7 +1570,7 @@
             .contact-grid { grid-template-columns: 1fr; }
         }
     </style>
-    <base target="_blank">
+    
 <base target="_blank">
 </head>
 <body>
@@ -2886,109 +2886,205 @@ closeWishlist = function() {
     unlockBodyScroll();
 };
 
+
+
 // ============================================
-// RESPONSIVE ENHANCEMENTS
+// RESPONSIVE & ACCESSIBILITY ENHANCEMENTS
 // ============================================
 
-// Handle window resize for responsive adjustments
-let resizeTimer;
-window.addEventListener('resize', function() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function() {
-        // Close mobile menu on resize to desktop
-        if (window.innerWidth >= 768) {
-            document.getElementById('navContainer').classList.remove('active');
-        }
-    }, 250);
-});
+// Fix: Ensure all buttons work correctly
+document.addEventListener('DOMContentLoaded', function() {
 
-// Touch event handling for better mobile experience
-let touchStartY = 0;
-let touchEndY = 0;
-
-// Handle pull-to-refresh prevention on sidebars
-const sidebars = ['cartSidebar', 'wishlistSidebar'];
-sidebars.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-        el.addEventListener('touchstart', function(e) {
-            touchStartY = e.changedTouches[0].screenY;
-        }, { passive: true });
-
-        el.addEventListener('touchmove', function(e) {
-            const scrollTop = el.scrollTop;
-            const scrollHeight = el.scrollHeight;
-            const clientHeight = el.clientHeight;
-            const currentY = e.changedTouches[0].screenY;
-
-            // Prevent body scroll when sidebar is at top or bottom
-            if ((scrollTop <= 0 && currentY > touchStartY) || 
-                (scrollTop + clientHeight >= scrollHeight && currentY < touchStartY)) {
-                e.preventDefault();
-            }
-        }, { passive: false });
+    // Mobile menu toggle
+    const mobileToggle = document.querySelector('.mobile-toggle');
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleMobileMenu();
+        });
     }
-});
 
-// Accessibility: Trap focus in modals/sidebars when open
-function trapFocus(element) {
-    const focusableElements = element.querySelectorAll(
-        'a[href], button, textarea, input[type="text"], input[type="radio"], input[type="checkbox"], select'
-    );
-    const firstFocusable = focusableElements[0];
-    const lastFocusable = focusableElements[focusableElements.length - 1];
-
-    element.addEventListener('keydown', function(e) {
-        if (e.key === 'Tab') {
-            if (e.shiftKey) {
-                if (document.activeElement === firstFocusable) {
-                    lastFocusable.focus();
-                    e.preventDefault();
-                }
-            } else {
-                if (document.activeElement === lastFocusable) {
-                    firstFocusable.focus();
-                    e.preventDefault();
-                }
-            }
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(e) {
+        const nav = document.getElementById('navContainer');
+        const toggle = document.querySelector('.mobile-toggle');
+        if (nav && nav.classList.contains('active') && 
+            !nav.contains(e.target) && 
+            !toggle.contains(e.target)) {
+            nav.classList.remove('active');
         }
     });
-}
 
-// Apply focus trap to sidebars when opened
-const originalOpenCart = openCart;
-const originalOpenWishlist = openWishlist;
-const originalOpenQuickView = openQuickView;
+    // Handle window resize
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (window.innerWidth >= 768) {
+                const nav = document.getElementById('navContainer');
+                if (nav) nav.classList.remove('active');
+            }
+        }, 250);
+    });
 
-openCart = function() {
-    originalOpenCart();
-    setTimeout(() => trapFocus(document.getElementById('cartSidebar')), 100);
-};
+    // Touch-friendly sidebar handling
+    const sidebars = ['cartSidebar', 'wishlistSidebar'];
+    sidebars.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('touchmove', function(e) {
+                e.stopPropagation();
+            }, { passive: true });
+        }
+    });
 
-openWishlist = function() {
-    originalOpenWishlist();
-    setTimeout(() => trapFocus(document.getElementById('wishlistSidebar')), 100);
-};
-
-openQuickView = function(productId) {
-    originalOpenQuickView(productId);
-    setTimeout(() => trapFocus(document.getElementById('quickViewModal')), 100);
-};
-
-// Prevent zoom on double tap for buttons (iOS)
-document.querySelectorAll('button, .btn, .action-btn, .add-to-cart').forEach(btn => {
-    btn.addEventListener('touchend', function(e) {
-        e.preventDefault();
-        btn.click();
-    }, { passive: false });
+    // Ensure all anchor onclick handlers work
+    document.querySelectorAll('a[onclick], button[onclick]').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    });
 });
 
-// Smooth scroll polyfill for older browsers
-if (!('scrollBehavior' in document.documentElement.style)) {
-    import('https://cdn.jsdelivr.net/npm/smoothscroll-polyfill@0.4.4/dist/smoothscroll.min.js')
-        .then(module => module.polyfill())
-        .catch(() => console.log('Smooth scroll polyfill not loaded'));
-}
+// Fix: Override open/close functions to ensure body scroll lock works correctly
+(function() {
+    const originalOpenCart = window.openCart;
+    const originalCloseCart = window.closeCart;
+    const originalOpenWishlist = window.openWishlist;
+    const originalCloseWishlist = window.closeWishlist;
+    const originalOpenQuickView = window.openQuickView;
+    const originalCloseQuickView = window.closeQuickView;
+    const originalOpenSearch = window.openSearch;
+    const originalCloseSearch = window.closeSearch;
+
+    window.openCart = function() {
+        document.getElementById('cartSidebar').classList.add('active');
+        document.getElementById('cartOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.body.style.touchAction = 'none';
+    };
+
+    window.closeCart = function() {
+        document.getElementById('cartSidebar').classList.remove('active');
+        document.getElementById('cartOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+        document.body.style.touchAction = '';
+    };
+
+    window.openWishlist = function() {
+        document.getElementById('wishlistSidebar').classList.add('active');
+        document.getElementById('wishlistOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.body.style.touchAction = 'none';
+    };
+
+    window.closeWishlist = function() {
+        document.getElementById('wishlistSidebar').classList.remove('active');
+        document.getElementById('wishlistOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+        document.body.style.touchAction = '';
+    };
+
+    window.openQuickView = function(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product) return;
+
+        currentModalProduct = product;
+        modalQuantity = 1;
+
+        document.getElementById('modalImage').src = product.image;
+        document.getElementById('modalImage').alt = product.name;
+        document.getElementById('modalCategory').textContent = product.category;
+        document.getElementById('modalTitle').textContent = product.name;
+
+        const priceHTML = product.originalPrice
+            ? 'N' + product.price.toLocaleString() + '<span class="original">N' + product.originalPrice.toLocaleString() + '</span>'
+            : 'N' + product.price.toLocaleString();
+        document.getElementById('modalPrice').innerHTML = priceHTML;
+
+        document.getElementById('modalRating').innerHTML = 
+            '<span class="stars">' + getStars(product.rating) + '</span>' +
+            '<span class="rating-count">' + product.rating + ' (' + product.reviews + ' reviews)</span>';
+        document.getElementById('modalDescription').textContent = product.description;
+        document.getElementById('modalQty').value = 1;
+
+        const addBtn = document.getElementById('modalAddBtn');
+        addBtn.innerHTML = '<i class="fas fa-shopping-cart"></i> Add to Cart';
+        addBtn.disabled = false;
+
+        document.getElementById('quickViewModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeQuickView = function() {
+        document.getElementById('quickViewModal').classList.remove('active');
+        document.body.style.overflow = '';
+        currentModalProduct = null;
+    };
+
+    window.openSearch = function() {
+        document.getElementById('searchOverlay').classList.add('active');
+        document.getElementById('searchInput').focus();
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeSearch = function() {
+        document.getElementById('searchOverlay').classList.remove('active');
+        document.getElementById('searchInput').value = '';
+        document.body.style.overflow = '';
+    };
+})();
+
+// Fix: Ensure scrollToSection works properly
+window.scrollToSection = function(sectionId) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Close mobile menu if open
+    const nav = document.getElementById('navContainer');
+    if (nav) nav.classList.remove('active');
+
+    // Update active nav
+    document.querySelectorAll('.nav-container a').forEach(function(link) {
+        link.classList.remove('active');
+        if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(sectionId)) {
+            link.classList.add('active');
+        }
+    });
+};
+
+// Fix: Ensure filterByCategory works
+window.filterByCategory = function(category) {
+    currentFilter = category;
+    renderProducts(category);
+    scrollToSection('products');
+
+    document.querySelectorAll('.nav-container a').forEach(function(link) {
+        link.classList.remove('active');
+    });
+};
+
+// Fix: Ensure showAllProducts works
+window.showAllProducts = function() {
+    currentFilter = 'all';
+    renderProducts('all');
+    document.querySelectorAll('.nav-container a').forEach(function(link) {
+        link.classList.remove('active');
+    });
+    var homeLink = document.querySelector('.nav-container a[onclick*="home"]');
+    if (homeLink) homeLink.classList.add('active');
+};
+
+// Fix: Ensure toggleMobileMenu works
+window.toggleMobileMenu = function() {
+    var nav = document.getElementById('navContainer');
+    if (nav) {
+        nav.classList.toggle('active');
+    }
+};
 </script>
 
 
