@@ -607,7 +607,7 @@
 
         .product-actions { 
             position: absolute; 
-            bottom: -50px; 
+            bottom: -80px; 
             left: 0; 
             right: 0; 
             display: flex; 
@@ -670,15 +670,17 @@
 
         .product-footer { 
             display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            gap: 10px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
             margin-top: auto;
+            width: 100%;
         }
         .product-price { 
             font-size: clamp(0.9375rem, 2vw, 1.125rem); 
             font-weight: 700; 
             color: var(--primary); 
+            width: 100%;
         }
         .product-price .original { 
             font-size: clamp(0.75rem, 1.5vw, 0.875rem); 
@@ -691,19 +693,19 @@
             background: var(--primary); 
             color: white; 
             border: none; 
-            padding: clamp(8px, 1.5vw, 10px) clamp(12px, 2vw, 20px); 
+            padding: clamp(10px, 1.5vw, 12px) clamp(12px, 2vw, 20px); 
             border-radius: 25px; 
-            font-size: clamp(0.6875rem, 1.2vw, 0.8125rem); 
+            font-size: clamp(0.75rem, 1.2vw, 0.875rem); 
             font-weight: 600; 
             cursor: pointer; 
             transition: all 0.3s; 
             display: flex; 
             align-items: center; 
+            justify-content: center;
             gap: 6px; 
             font-family: inherit;
             min-height: 44px;
-            white-space: nowrap;
-            flex-shrink: 0;
+            width: 100%;
         }
         .add-to-cart:hover { background: var(--primary-dark); transform: scale(1.05); }
         .add-to-cart:disabled { background: #ccc; cursor: not-allowed; transform: none; }
@@ -1505,6 +1507,24 @@
                 overflow-y: auto;
             }
             .nav-container.active { left: 0; }
+            .mobile-nav-close {
+                display: flex;
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background: var(--bg-cream);
+                border: none;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-dark);
+                font-size: 1.25rem;
+                cursor: pointer;
+                z-index: 10;
+            }
+            .mobile-nav-close:hover { background: var(--danger); color: white; }
             .nav-container a { 
                 padding: 15px 0; 
                 border-bottom: 1px solid var(--border);
@@ -1570,8 +1590,9 @@
             .contact-grid { grid-template-columns: 1fr; }
         }
     </style>
-    
+
 <!--<base target="_blank">-->
+<base target="_blank">
 </head>
 <body>
 
@@ -1683,6 +1704,7 @@
         </div>
         <nav>
             <div class="nav-container" id="navContainer">
+            <button class="mobile-nav-close" onclick="toggleMobileMenu()" aria-label="Close menu"><i class="fas fa-times"></i></button>
                 <a onclick="scrollToSection('home')" class="active">Home</a>
                 <a onclick="filterByCategory('Rice')">Rice</a>
                 <a onclick="filterByCategory('Spices')">Spices</a>
@@ -2895,15 +2917,6 @@ closeWishlist = function() {
 // Fix: Ensure all buttons work correctly
 document.addEventListener('DOMContentLoaded', function() {
 
-    // Mobile menu toggle
-    const mobileToggle = document.querySelector('.mobile-toggle');
-    if (mobileToggle) {
-        mobileToggle.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleMobileMenu();
-        });
-    }
 
     // Close mobile menu when clicking outside
     document.addEventListener('click', function(e) {
